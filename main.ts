@@ -18,8 +18,8 @@ namespace jarvisOLED {
     }
 
     //% block="initialiser OLED largeur %width hauteur %height"
- //% width.defl=128
- //% height.defl=64
+    //% width.defl=128
+    //% height.defl=64
 export function init(width: number, height: number): void {
         sendCommands([
             0xAE,
