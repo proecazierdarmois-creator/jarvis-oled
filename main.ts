@@ -17,8 +17,10 @@ namespace jarvisOLED {
         pins.i2cWriteBuffer(ADDRESS, packet);
     }
 
-    //% block="initialiser OLED"
-    export function init(): void {
+    //% block="initialiser OLED largeur %width hauteur %height"
+ //% width.defl=128
+ //% height.defl=64
+export function init(width: number, height: number): void {
         sendCommands([
             0xAE,
             0xD5, 0x80,
