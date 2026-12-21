@@ -94,7 +94,7 @@ export function roundRectangle(
 
     if (w <= 0 || h <= 0 || r <= 0) return;
 
-    r = Math.min(r, Math.idiv(w, 2), Math.idiv(h, 2));
+    r = Math.min(r, Math.min(Math.idiv(w, 2), Math.idiv(h, 2)));
 
     // Bords horizontaux
     for (let i = x + r; i < x + w - r; i++) {
