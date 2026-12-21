@@ -20,7 +20,7 @@ namespace jarvisOLED {
     //% block="initialiser OLED largeur %width hauteur %height"
     //% width.defl=128
     //% height.defl=64
-export function init(width: number, height: number): void {
+    export function init(width: number, height: number): void {
         sendCommands([
             0xAE,
             0xD5, 0x80,
@@ -62,12 +62,7 @@ export function init(width: number, height: number): void {
     }
 
     //% block="rectangle x $x y $y largeur $w hauteur $h"
-    export function rectangle(
-        x: number,
-        y: number,
-        w: number,
-        h: number
-    ): void {
+    export function rectangle(x: number, y: number, w: number, h: number): void {
         for (let i = x; i < x + w; i++) {
             pixel(i, y);
             pixel(i, y + h - 1);
@@ -80,15 +75,46 @@ export function init(width: number, height: number): void {
     }
 
     //% block="rectangle rempli x $x y $y largeur $w hauteur $h"
-    export function filledRectangle(
-        x: number,
-        y: number,
-        w: number,
-        h: number
-    ): void {
+    export function filledRectangle(x: number, y: number, w: number, h: number): void {
         for (let i = x; i < x + w; i++) {
             for (let j = y; j < y + h; j++) {
                 pixel(i, j);
+            }
+        }
+    }
+
+    //% block="rectangle arrondi x $x y $y largeur $w hauteur $h rayon $r"
+    export function roundRectangle(
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        r: number
+    ): void {
+        if (w <= 0 || h <= 0 || r < 0) return;
+
+        if (r > Math.min(w, h) / 2) {
+            r = Math.idiv(Math.min(w, h), 2);
+        }
+
+        for (let i = x + r; i < x + w - r; i++) {
+            pixel(i, y);
+            pixel(i, y + h - 1);
+        }
+
+        for (let j = y + r; j < y + h - r; j++) {
+            pixel(x, j);
+            pixel(x + w - 1, j);
+        }
+
+        for (let a = 0; a <= r; a++) {
+            for (let b = 0; b <= r; b++) {
+                if ((a - r) * (a - r) + (b - r) * (b - r) <= r * r) {
+                    pixel(x + r - a, y + r - b);
+                    pixel(x + w - r - 1 + a, y + r - b);
+                    pixel(x + r - a, y + h - r - 1 + b);
+                    pixel(x + w - r - 1 + a, y + h - r - 1 + b);
+                }
             }
         }
     }
