@@ -1,5 +1,4 @@
-```typescript
-//% color=#167D9A icon="\uf108" block="Jarvis OLED"
+//% color=#167D9A block="Jarvis OLED"
 namespace jarvisOLED {
 
     const ADDRESS = 0x3C;
@@ -160,4 +159,3 @@ namespace jarvisOLED {
         }
     }
 }
-```
