@@ -131,7 +131,6 @@ namespace jarvisOLED {
         }
     }
 }
-```typescript
     //% block="rafraîchir l'écran"
     //% weight=50
     export function show(): void {
