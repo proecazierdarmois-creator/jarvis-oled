@@ -1,8 +1,109 @@
 namespace jarvisOLED {
 
-    //% block="initialiser OLED"
-    export function init(): void {
-        basic.showString("OK");
+    const ADDRESS = 0x3C;
+    const WIDTH = 128;
+    const HEIGHT = 64;
+
+    let frame = pins.createBuffer(1024);
+
+    function sendCommands(values: number[]): void {
+        let packet = pins.createBuffer(values.length + 1);
+        packet[0] = 0x00;
+
+        for (let i = 0; i < values.length; i++) {
+            packet[i + 1] = values[i];
+        }
+
+        pins.i2cWriteBuffer(ADDRESS, packet);
     }
 
+    //% block="initialiser OLED"
+    export function init(): void {
+        sendCommands([
+            0xAE,
+            0xD5, 0x80,
+            0xA8, 0x3F,
+            0xD3, 0x00,
+            0x40,
+            0x8D, 0x14,
+            0x20, 0x00,
+            0xA1,
+            0xC8,
+            0xDA, 0x12,
+            0x81, 0xCF,
+            0xD9, 0xF1,
+            0xDB, 0x40,
+            0xA4,
+            0xA6,
+            0xAF
+        ]);
+
+        clear();
+        show();
+    }
+
+    //% block="effacer OLED"
+    export function clear(): void {
+        for (let i = 0; i < 1024; i++) {
+            frame[i] = 0;
+        }
+    }
+
+    //% block="pixel x $x y $y allumer"
+    export function pixel(x: number, y: number): void {
+        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+            return;
+        }
+
+        let index = x + Math.idiv(y, 8) * WIDTH;
+        frame[index] |= 1 << (y % 8);
+    }
+
+    //% block="rectangle x $x y $y largeur $w hauteur $h"
+    export function rectangle(
+        x: number,
+        y: number,
+        w: number,
+        h: number
+    ): void {
+        for (let i = x; i < x + w; i++) {
+            pixel(i, y);
+            pixel(i, y + h - 1);
+        }
+
+        for (let j = y; j < y + h; j++) {
+            pixel(x, j);
+            pixel(x + w - 1, j);
+        }
+    }
+
+    //% block="rectangle rempli x $x y $y largeur $w hauteur $h"
+    export function filledRectangle(
+        x: number,
+        y: number,
+        w: number,
+        h: number
+    ): void {
+        for (let i = x; i < x + w; i++) {
+            for (let j = y; j < y + h; j++) {
+                pixel(i, j);
+            }
+        }
+    }
+
+    //% block="afficher OLED"
+    export function show(): void {
+        sendCommands([0x21, 0, 127, 0x22, 0, 7]);
+
+        for (let i = 0; i < 1024; i += 16) {
+            let packet = pins.createBuffer(17);
+            packet[0] = 0x40;
+
+            for (let j = 0; j < 16; j++) {
+                packet[j + 1] = frame[i + j];
+            }
+
+            pins.i2cWriteBuffer(ADDRESS, packet);
+        }
+    }
 }
