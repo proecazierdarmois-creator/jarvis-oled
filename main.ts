@@ -84,40 +84,48 @@ namespace jarvisOLED {
     }
 
     //% block="rectangle arrondi x $x y $y largeur $w hauteur $h rayon $r"
-    export function roundRectangle(
-        x: number,
-        y: number,
-        w: number,
-        h: number,
-        r: number
-    ): void {
-        if (w <= 0 || h <= 0 || r < 0) return;
+export function roundRectangle(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number
+): void {
 
-        if (r > Math.min(w, h) / 2) {
-            r = Math.idiv(Math.min(w, h), 2);
-        }
+    if (w <= 0 || h <= 0 || r <= 0) return;
 
-        for (let i = x + r; i < x + w - r; i++) {
-            pixel(i, y);
-            pixel(i, y + h - 1);
-        }
+    r = Math.min(r, Math.idiv(w, 2), Math.idiv(h, 2));
 
-        for (let j = y + r; j < y + h - r; j++) {
-            pixel(x, j);
-            pixel(x + w - 1, j);
-        }
+    // Bords horizontaux
+    for (let i = x + r; i < x + w - r; i++) {
+        pixel(i, y);
+        pixel(i, y + h - 1);
+    }
 
-        for (let a = 0; a <= r; a++) {
-            for (let b = 0; b <= r; b++) {
-                if ((a - r) * (a - r) + (b - r) * (b - r) <= r * r) {
-                    pixel(x + r - a, y + r - b);
-                    pixel(x + w - r - 1 + a, y + r - b);
-                    pixel(x + r - a, y + h - r - 1 + b);
-                    pixel(x + w - r - 1 + a, y + h - r - 1 + b);
-                }
+    // Bords verticaux
+    for (let j = y + r; j < y + h - r; j++) {
+        pixel(x, j);
+        pixel(x + w - 1, j);
+    }
+
+    // Coins arrondis
+    for (let a = 0; a <= r; a++) {
+        for (let b = 0; b <= r; b++) {
+
+            let dx = r - a;
+            let dy = r - b;
+
+            if (dx * dx + dy * dy >= (r - 1) * (r - 1)) {
+
+                pixel(x + r - a, y + r - b);
+                pixel(x + w - r - 1 + a, y + r - b);
+
+                pixel(x + r - a, y + h - r - 1 + b);
+                pixel(x + w - r - 1 + a, y + h - r - 1 + b);
             }
         }
     }
+}
 
     //% block="afficher OLED"
     export function show(): void {
