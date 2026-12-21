@@ -1,6 +1,6 @@
 {
     "name": "jarvis-oled",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "description": "Pilote OLED SSD1306 128x64 pour micro:bit V2",
     "license": "MIT",
     "dependencies": {
