@@ -131,3 +131,26 @@ namespace jarvisOLED {
         }
     }
 }
+```typescript
+    //% block="rafraîchir l'écran"
+    //% weight=50
+    export function show(): void {
+        if (!ready) return;
+
+        for (let page = 0; page < 8; page++) {
+            sendCommands([0xB0 + page, 0x00, 0x10]);
+
+            for (let column = 0; column < WIDTH; column += 16) {
+                let packet = pins.createBuffer(17);
+                packet[0] = 0x40;
+
+                for (let i = 0; i < 16; i++) {
+                    packet[i + 1] = frame[page * WIDTH + column + i];
+                }
+
+                pins.i2cWriteBuffer(ADDRESS, packet, false);
+            }
+        }
+    }
+}
+```
