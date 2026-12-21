@@ -1,5 +1,7 @@
+```typescript
 //% color=#167D9A icon="\uf108" block="Jarvis OLED"
 namespace jarvisOLED {
+
     const ADDRESS = 0x3C;
     const WIDTH = 128;
     const HEIGHT = 64;
@@ -7,6 +9,7 @@ namespace jarvisOLED {
     let frame = pins.createBuffer(1024);
     let ready = false;
 
+    // Envoi des commandes à l'écran
     function sendCommands(values: number[]): void {
         let packet = pins.createBuffer(values.length + 1);
         packet[0] = 0x00;
@@ -59,7 +62,9 @@ namespace jarvisOLED {
         x = Math.floor(x);
         y = Math.floor(y);
 
-        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) return;
+        if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+            return;
+        }
 
         let index = x + Math.floor(y / 8) * WIDTH;
         frame[index] |= 1 << (y % 8);
@@ -68,6 +73,8 @@ namespace jarvisOLED {
     //% block="dessiner un rectangle x %x y %y largeur %w hauteur %h"
     //% weight=70
     export function rectangle(x: number, y: number, w: number, h: number): void {
+        if (w <= 0 || h <= 0) return;
+
         for (let dx = 0; dx < w; dx++) {
             pixel(x + dx, y);
             pixel(x + dx, y + h - 1);
@@ -82,6 +89,8 @@ namespace jarvisOLED {
     //% block="dessiner un rectangle rempli x %x y %y largeur %w hauteur %h"
     //% weight=60
     export function filledRectangle(x: number, y: number, w: number, h: number): void {
+        if (w <= 0 || h <= 0) return;
+
         for (let dy = 0; dy < h; dy++) {
             for (let dx = 0; dx < w; dx++) {
                 pixel(x + dx, y + dy);
@@ -90,50 +99,4 @@ namespace jarvisOLED {
     }
 
     //% block="dessiner un rectangle arrondi x %x y %y largeur %w hauteur %h rayon %r"
-export function roundRectangle(x: number, y: number, w: number, h: number, r: number): void {
-    // Lignes horizontales
-    for (let dx = x + r; dx < x + w - r; dx++) {
-        pixel(dx, y);
-        pixel(dx, y + h - 1);
-    }
-
-    // Lignes verticales
-    for (let dy = y + r; dy < y + h - r; dy++) {
-        pixel(x, dy);
-        pixel(x + w - 1, dy);
-    }
-
-    // Coins arrondis
-    for (let dy = 0; dy < r; dy++) {
-        for (let dx = 0; dx < r; dx++) {
-            if ((dx - r) * (dx - r) + (dy - r) * (dy - r) <= r * r) {
-                pixel(x + r - dx, y + r - dy);
-                pixel(x + w - r + dx - 1, y + r - dy);
-                pixel(x + r - dx, y + h - r + dy - 1);
-                pixel(x + w - r + dx - 1, y + h - r + dy - 1);
-            }
-        }
-    }
-}
-
-    //% block="rafraîchir l'écran"
-    //% weight=50
-    export function show(): void {
-        if (!ready) return;
-
-        for (let page = 0; page < 8; page++) {
-            sendCommands([0xB0 + page, 0x00, 0x10]);
-
-            for (let column = 0; column < WIDTH; column += 16) {
-                let packet = pins.createBuffer(17);
-                packet[0] = 0x40;
-
-                for (let i = 0; i < 16; i++) {
-                    packet[i + 1] = frame[page * WIDTH + column + i];
-                }
-
-                pins.i2cWriteBuffer(ADDRESS, packet, false);
-            }
-        }
-    }
-}
+    //% weight=55
