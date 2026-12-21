@@ -89,6 +89,33 @@ namespace jarvisOLED {
         }
     }
 
+    //% block="dessiner un rectangle arrondi x %x y %y largeur %w hauteur %h rayon %r"
+export function roundRectangle(x: number, y: number, w: number, h: number, r: number): void {
+    // Lignes horizontales
+    for (let dx = x + r; dx < x + w - r; dx++) {
+        pixel(dx, y);
+        pixel(dx, y + h - 1);
+    }
+
+    // Lignes verticales
+    for (let dy = y + r; dy < y + h - r; dy++) {
+        pixel(x, dy);
+        pixel(x + w - 1, dy);
+    }
+
+    // Coins arrondis
+    for (let dy = 0; dy < r; dy++) {
+        for (let dx = 0; dx < r; dx++) {
+            if ((dx - r) * (dx - r) + (dy - r) * (dy - r) <= r * r) {
+                pixel(x + r - dx, y + r - dy);
+                pixel(x + w - r + dx - 1, y + r - dy);
+                pixel(x + r - dx, y + h - r + dy - 1);
+                pixel(x + w - r + dx - 1, y + h - r + dy - 1);
+            }
+        }
+    }
+}
+
     //% block="rafraîchir l'écran"
     //% weight=50
     export function show(): void {
